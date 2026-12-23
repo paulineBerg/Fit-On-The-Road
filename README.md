@@ -4,6 +4,12 @@
 
 Site public React 18, TypeScript et Vite de Fit On The Road.
 
+## Hébergement et protection du formulaire
+
+Le site public est hébergé chez IONOS. Le profil FileZilla déclare une destination SFTP, mais aucune comparaison distante ni livraison n'est autorisée par cette documentation. La garde de `api/contact.php` bloque les POST venant de localhost, des prévisualisations et de tout hôte non public avant reCAPTCHA et `mail()`.
+
+La configuration d'exemple de l'outil existant reste en simulation (`DEPLOY_LIVE=0`) et sans suppression (`DEPLOY_DELETE=0`). Les commandes de livraison décrivent une méthode ; elles n'accordent aucune autorisation de transfert.
+
 ## Démarrage local
 
 ```bash

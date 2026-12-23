@@ -30,6 +30,7 @@ declare global {
       ready: (cb: () => void) => void;
       execute: (key: string, options?: { action?: string }) => Promise<string>;
     };
+    __FIT_CONFIG__?: Partial<FitConfig>;
   }
 }
 

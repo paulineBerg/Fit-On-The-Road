@@ -10,6 +10,14 @@
 - Le dossier `docs/` est local et ne doit pas être ajouté à Git.
 
 
+## Sécurité des effets externes
+
+- Fit On The Road est hébergé chez IONOS ; ne pas le viser avec une procédure OVH.
+- Aucun déploiement IONOS n'est autorisé par le présent fichier ni par le profil FileZilla.
+- `api/contact.php` ne traite un POST que pour `fit-ontheroad.fr` et `www.fit-ontheroad.fr`; les hôtes locaux et de prévisualisation sont refusés avant reCAPTCHA et `mail()`.
+- Les exemples de déploiement restent en simulation et sans suppression (`DEPLOY_LIVE=0`, `DEPLOY_DELETE=0`).
+
+
 <!-- BEGIN MANAGED CENTRAL GUIDE -->
 ## Gouvernance centrale
 

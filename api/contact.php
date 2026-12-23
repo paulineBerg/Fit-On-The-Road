@@ -88,6 +88,20 @@ if ($method !== 'POST') {
     json_response(405, ['success' => false, 'message' => 'Méthode non autorisée']);
 }
 
+// Le formulaire ne contacte ses services externes que sur les hôtes publics
+// de production. Les previews, localhost et noms locaux doivent rester isolés.
+$requestHost = strtolower((string) parse_url(
+    'http://' . ($_SERVER['HTTP_HOST'] ?? ''),
+    PHP_URL_HOST
+));
+$deliveryHosts = ['fit-ontheroad.fr', 'www.fit-ontheroad.fr'];
+if (!in_array($requestHost, $deliveryHosts, true)) {
+    json_response(503, [
+        'success' => false,
+        'message' => 'Envoi du formulaire désactivé sur cet environnement.',
+    ]);
+}
+
 $raw = file_get_contents('php://input');
 $body = json_decode($raw, true);
 if (!is_array($body)) {

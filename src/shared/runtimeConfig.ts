@@ -5,6 +5,12 @@ import {
   type FitConfig,
 } from "@app/types/config";
 
+declare global {
+  interface Window {
+    __FIT_CONFIG__?: Partial<FitConfig>;
+  }
+}
+
 type EnvDefaults = Partial<FitConfig>;
 
 const applyRuntimeConfig = (envDefaults: EnvDefaults) => {
