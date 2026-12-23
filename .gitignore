@@ -18,6 +18,7 @@ config/config.json
 config/config.php
 
 node_modules
+coverage
 dist
 dist-ssr
 *.local
@@ -36,5 +37,7 @@ docs/
 
 # Temporary multi-AI task handoff
 .ai/CURRENT_TASK*.md
+
+# Local governance task archives
 .ai/archive/
 .governance/archive/

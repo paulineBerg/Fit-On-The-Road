@@ -14,13 +14,18 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import type { SxProps } from "@mui/material/styles";
+import type { SxProps, Theme } from "@mui/material/styles";
 
 import { CollectivePricing, PrivatePricing } from "@app/types/types";
 
 type PricingParticuliersProps = {
-  containerSx?: SxProps;
+  containerSx?: SxProps<Theme>;
   showTitle?: boolean;
+};
+
+const normalizeSx = (sx: SxProps<Theme> | undefined) => {
+  if (!sx) return [];
+  return Array.isArray(sx) ? sx : [sx];
 };
 
 type ParticularOffer =
@@ -70,6 +75,8 @@ function PricingParticuliers({
   containerSx,
   showTitle = true,
 }: PricingParticuliersProps) {
+  const normalizedContainerSx = normalizeSx(containerSx);
+
   const [collectiveCoachingPrice, setCollectiveCoachingPrice] =
     React.useState<CollectivePricing>("unit");
 
@@ -100,7 +107,7 @@ function PricingParticuliers({
           alignItems: "center",
           gap: { xs: 3, sm: 6 },
         },
-        ...(containerSx ? [containerSx as object] : []),
+        ...normalizedContainerSx,
       ]}
     >
       {showTitle && (

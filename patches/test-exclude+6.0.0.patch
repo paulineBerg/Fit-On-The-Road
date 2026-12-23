@@ -9,10 +9,10 @@ index aecb72d..88db210 100644
 +const matchesGlob = typeof minimatch === 'function' ? minimatch : minimatch.minimatch;
  const { defaults } = require('@istanbuljs/schema');
  const isOutsideDir = require('./is-outside-dir');
- 
+
 @@ -96,7 +97,7 @@ class TestExclude {
          }
- 
+
          const dot = { dot: true };
 -        const matches = pattern => minimatch(pathToCheck, pattern, dot);
 +        const matches = pattern => matchesGlob(pathToCheck, pattern, dot);

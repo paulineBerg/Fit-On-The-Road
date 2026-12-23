@@ -10,11 +10,16 @@ import {
   Grid,
   Typography,
 } from "@mui/material";
-import type { SxProps } from "@mui/material/styles";
+import type { SxProps, Theme } from "@mui/material/styles";
 
 type PricingEntreprisesProps = {
-  containerSx?: SxProps;
+  containerSx?: SxProps<Theme>;
   showTitle?: boolean;
+};
+
+const normalizeSx = (sx: SxProps<Theme> | undefined) => {
+  if (!sx) return [];
+  return Array.isArray(sx) ? sx : [sx];
 };
 
 type EnterpriseOffer = {
@@ -58,6 +63,8 @@ function PricingEntreprises({
   containerSx,
   showTitle = true,
 }: PricingEntreprisesProps) {
+  const normalizedContainerSx = normalizeSx(containerSx);
+
   const scrollToSection = (sectionId: string) => {
     const sectionElement = document.getElementById(sectionId);
     const offset = 128;
@@ -82,7 +89,7 @@ function PricingEntreprises({
           alignItems: "center",
           gap: { xs: 3, sm: 4 },
         },
-        ...(containerSx ? [containerSx as object] : []),
+        ...normalizedContainerSx,
       ]}
     >
       {showTitle && (

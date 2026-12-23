@@ -62,17 +62,17 @@ export const routes = [
   },
 ];
 
-const router = createBrowserRouter(routes, {
-  future: {
-    v7_fetcherPersist: true,
-    v7_relativeSplatPath: true,
-  },
-});
+const router = createBrowserRouter(routes);
 
 function App() {
   return (
     <Suspense fallback={<PageFallback />}>
-      <RouterProvider router={router} />
+      <RouterProvider
+        router={router}
+        future={{
+          v7_startTransition: true,
+        }}
+      />
     </Suspense>
   );
 }

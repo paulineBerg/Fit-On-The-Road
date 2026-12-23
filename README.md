@@ -2,8 +2,13 @@
 
 # Fit On The Road
 
-Worktree WSL du site public React 18, TypeScript et Vite de Fit On The Road.
-Il doit rester sur le système de fichiers Linux sous `/home/...`.
+Site public React 18, TypeScript et Vite de Fit On The Road.
+
+## Hébergement et protection du formulaire
+
+Le site public est hébergé chez IONOS. Le profil FileZilla déclare une destination SFTP, mais aucune comparaison distante ni livraison n'est autorisée par cette documentation. La garde de `api/contact.php` bloque les POST venant de localhost, des prévisualisations et de tout hôte non public avant reCAPTCHA et `mail()`.
+
+La configuration d'exemple de l'outil existant reste en simulation (`DEPLOY_LIVE=0`) et sans suppression (`DEPLOY_DELETE=0`). Les commandes de livraison décrivent une méthode ; elles n'accordent aucune autorisation de transfert.
 
 ## Démarrage local
 
@@ -32,29 +37,8 @@ critique au moyen du `postbuild` déclaré dans `package.json`.
 - Les règles applicables aux agents sont dans `AGENTS.md` et le contexte machine
   dans `governance.yml`.
 
-La procédure de livraison détaillée reste dans `docs/DEPLOYMENT_GUIDE_V3.md` et
-la feuille de route dans `docs/README_V3_ROADMAP.md`. Ces documents décrivent
-une méthode et ne constituent jamais une autorisation de déploiement.
-
-## Hébergement et frontière de livraison
-
-Qualification locale du 19 octobre 2026 : les fichiers PHP du contact passent
-le lint PHP 8.5.4 ; GET est refusé (405) et OPTIONS répond 204, sans envoi de
-mail. Le POST de production et le runtime IONOS restent à qualifier. Tout
-autre POST est bloqué
-avec 503 avant toute lecture de corps, vérification reCAPTCHA ou appel `mail()`
-si `HTTP_HOST` ne correspond pas exactement à `fit-ontheroad.fr` ou
-`www.fit-ontheroad.fr`. Cela protège localhost, les previews et les noms
-personnalisés ; une évolution des domaines publics doit mettre à jour cette
-allowlist et être livrée séparément. Le manifeste de gouvernance décrit les
-préconditions, effets et preuves des commandes ; sa validation n'exécute ni
-tests, ni build, ni déploiement.
-
-Fit On The Road est hébergé chez **IONOS**. Il ne fait pas partie du périmètre
-OVH suivi pour les migrations PHP ou MySQL ; aucune bascule ou livraison OVH ne
-doit donc le viser. Une intervention sur le Manager ou l'hébergement IONOS
-requiert une demande humaine distincte identifiant précisément l'environnement
-et la cible, puis les validations de livraison applicables.
+Les commandes ou procédures de publication documentent une méthode ; elles ne
+constituent jamais une autorisation de déploiement.
 
 ## Historique
 
