@@ -56,6 +56,9 @@
 
 - Les fichiers de config environment ne doivent pas etre versionnes.
 - Aucune clef API ne doit apparaitre dans le repo.
+- Le point d'entrée de contact n'autorise reCAPTCHA ni `mail()` que pour les
+  hôtes publics de production explicitement listés dans `api/contact.php` ;
+  localhost, preview et tout autre Host restent sans effet externe.
 
 ## Fichiers à ne pas modifier sans nécessité
 

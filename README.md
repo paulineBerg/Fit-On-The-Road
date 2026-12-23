@@ -40,10 +40,15 @@ une méthode et ne constituent jamais une autorisation de déploiement.
 
 Qualification locale du 19 octobre 2026 : les fichiers PHP du contact passent
 le lint PHP 8.5.4 ; GET est refusé (405) et OPTIONS répond 204, sans envoi de
-mail. Le POST nominal et le runtime IONOS restent à qualifier avant une
-éventuelle migration propre à cet hébergement. Le manifeste de gouvernance
-décrit désormais les préconditions, effets et preuves des commandes ; sa
-validation n'exécute ni tests, ni build, ni déploiement.
+mail. Le POST de production et le runtime IONOS restent à qualifier. Tout
+autre POST est bloqué
+avec 503 avant toute lecture de corps, vérification reCAPTCHA ou appel `mail()`
+si `HTTP_HOST` ne correspond pas exactement à `fit-ontheroad.fr` ou
+`www.fit-ontheroad.fr`. Cela protège localhost, les previews et les noms
+personnalisés ; une évolution des domaines publics doit mettre à jour cette
+allowlist et être livrée séparément. Le manifeste de gouvernance décrit les
+préconditions, effets et preuves des commandes ; sa validation n'exécute ni
+tests, ni build, ni déploiement.
 
 Fit On The Road est hébergé chez **IONOS**. Il ne fait pas partie du périmètre
 OVH suivi pour les migrations PHP ou MySQL ; aucune bascule ou livraison OVH ne
