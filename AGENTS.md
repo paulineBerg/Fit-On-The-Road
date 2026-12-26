@@ -73,7 +73,8 @@
 <!-- BEGIN MANAGED CENTRAL GUIDE -->
 ## Gouvernance centrale
 
-Lire le routeur `../../Workspace/pauline-ai-governance/guide-architecture/README.md`, appliquer
+Le point d'entrée est `${GOVERNANCE_ROOT}/global/AGENTS.md`.
+Lire le routeur `${GOVERNANCE_ROOT}/guide-architecture/README.md`, appliquer
 `../../Workspace/pauline-ai-governance/guide-architecture/core/00-essentiel.md`, puis charger le
 profil, les guides et la checklist sélectionnés. Les règles locales du présent
 projet restent applicables et spécialisent le socle sans réduire ses

@@ -93,6 +93,12 @@ allowlist et être livrée séparément. Le manifeste de gouvernance décrit les
 préconditions, effets et preuves des commandes ; sa validation n'exécute ni
 tests, ni build, ni déploiement.
 
+Le contrat local `governance.yml` 2.24.0 couvre les checkouts de développement
+et les références du dépôt GitHub public. Il classe le formulaire de contact
+comme surface traitant des données personnelles et le projet en risque R3.
+La fusion Git n'effectue aucune livraison IONOS ; les commandes et autorisations
+de production restent distinctes.
+
 Fit On The Road est hébergé chez **IONOS**. Il ne fait pas partie du périmètre
 OVH suivi pour les migrations PHP ou MySQL ; aucune bascule ou livraison OVH ne
 doit donc le viser. Une intervention sur le Manager ou l'hébergement IONOS
