@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "governance_version": "2.5.0",
+  "governance_version": "2.24.0",
   "project": {
     "id": "fit-on-the-road-worktree",
     "name": "Fit On The Road — worktree web",
@@ -70,69 +70,147 @@
     ],
     "containers": false,
     "cloud": null,
-    "ci_cd": false,
+    "ci_cd": true,
     "infrastructure_as_code": false
   },
   "data": {
-    "categories": [],
-    "personal_data": false,
-    "sensitivity": "internal",
-    "stores": [],
-    "flows": [],
+    "categories": [
+      "nom, courriel et message du formulaire de contact",
+      "adresse IP et empreinte du courriel dans les journaux et la limitation de débit"
+    ],
+    "personal_data": true,
+    "sensitivity": "confidential",
+    "stores": [
+      {
+        "type": "filesystem",
+        "technology": "fichiers locaux PHP",
+        "purpose": "journal contact et limitation de débit indexée par IP"
+      }
+    ],
+    "flows": [
+      {
+        "source": "formulaire de contact public",
+        "destination": "messagerie du destinataire configuré hors dépôt",
+        "categories": [
+          "nom",
+          "courriel",
+          "message"
+        ]
+      },
+      {
+        "source": "formulaire de contact public avec reCAPTCHA activé",
+        "destination": "service de vérification Google reCAPTCHA",
+        "categories": [
+          "adresse IP",
+          "jeton reCAPTCHA"
+        ]
+      }
+    ],
     "retention_policy": null
   },
   "exposure": {
-    "network": "local",
+    "network": "internet",
     "public_interfaces": [
       "site"
     ],
     "privilege_level": "user"
   },
   "risk": {
-    "declared_class": "R2",
+    "declared_class": "R3",
     "criteria": {
       "exposure": 2,
-      "data": 1,
+      "data": 2,
       "privileges": 1,
       "financial": 0,
       "criticality": 1,
       "reversibility": 1,
-      "attack_surface": 1,
+      "attack_surface": 2,
       "external_dependencies": 1,
       "blast_radius": 1
     },
-    "rationale": "Environnement web local exposant le rendu du site."
+    "rationale": "Site public et code de formulaire de contact manipulant nom, courriel et message ; la mission ne déploie pas le site."
   },
   "profiles": {
     "architecture": [
       "architecture:client-application"
     ],
-    "platform": ["platform:operating-systems"],
+    "platform": [
+      "platform:operating-systems",
+      "platform:ci-cd"
+    ],
     "technology": [
       "technology:javascript",
       "technology:typescript-react",
       "technology:nodejs"
     ],
-    "data": [],
-    "exposure": [
-      "exposure:public-site"
+    "data": [
+      "data:object-storage"
     ],
-    "business": []
+    "exposure": [
+      "exposure:public-site",
+      "exposure:public-distribution"
+    ],
+    "business": [
+      "business:regulated"
+    ],
+    "capability": []
   },
   "commands": {
     "format": [],
-    "lint": [],
+    "lint": [
+      {
+        "id": "lint",
+        "requirements": [
+          "QUAL-001",
+          "TEST-001"
+        ],
+        "gates": [
+          "G1",
+          "G2"
+        ],
+        "workdir": ".",
+        "allowed_env": [
+          "CI"
+        ],
+        "timeout_seconds": 600,
+        "preconditions": [
+          "Dépendances locales installées selon package-lock.json ; aucun service de production connecté."
+        ],
+        "evidence": [
+          "Version Node/npm, commande, code retour et résumé Vitest sans données sensibles."
+        ],
+        "network": "local",
+        "danger": "writes-local",
+        "run": "npm run lint",
+        "blocking": true,
+        "when_missing": "fail",
+        "version_policy": "versions déclarées et verrouillées par le projet",
+        "expected": "code retour 0"
+      }
+    ],
     "static_analysis": [],
     "test": [
       {
         "id": "test-ci",
-        "requirements": ["TEST-001"],
-        "gates": ["G1", "G2", "G5"],
+        "requirements": [
+          "TEST-001"
+        ],
+        "gates": [
+          "G1",
+          "G2",
+          "G5"
+        ],
         "workdir": ".",
-        "allowed_env": ["CI"],
+        "allowed_env": [
+          "CI"
+        ],
         "timeout_seconds": 600,
-        "preconditions": ["Dépendances locales installées selon package-lock.json ; aucun service de production connecté."],
-        "evidence": ["Version Node/npm, commande, code retour et résumé Vitest sans données sensibles."],
+        "preconditions": [
+          "Dépendances locales installées selon package-lock.json ; aucun service de production connecté."
+        ],
+        "evidence": [
+          "Version Node/npm, commande, code retour et résumé Vitest sans données sensibles."
+        ],
         "network": "local",
         "danger": "writes-local",
         "run": "npm run test:ci",
@@ -145,13 +223,25 @@
     "build": [
       {
         "id": "build",
-        "requirements": ["TEST-001"],
-        "gates": ["G2", "G5"],
+        "requirements": [
+          "TEST-001"
+        ],
+        "gates": [
+          "G2",
+          "G5"
+        ],
         "workdir": ".",
-        "allowed_env": ["CI", "NODE_ENV"],
+        "allowed_env": [
+          "CI",
+          "NODE_ENV"
+        ],
         "timeout_seconds": 600,
-        "preconditions": ["Dépendances verrouillées présentes ; scripts build/postbuild relus ; aucun déploiement inclus."],
-        "evidence": ["Version Node/npm, code retour, résumé build/postbuild et contrôles SEO locaux."],
+        "preconditions": [
+          "Dépendances verrouillées présentes ; scripts build/postbuild relus ; aucun déploiement inclus."
+        ],
+        "evidence": [
+          "Version Node/npm, code retour, résumé build/postbuild et contrôles SEO locaux."
+        ],
         "network": "conditional",
         "danger": "build-artifact",
         "run": "npm run build",
@@ -161,7 +251,65 @@
         "expected": "code retour 0"
       }
     ],
-    "verify": []
+    "verify": [
+      {
+        "id": "manifest-validation",
+        "requirements": [
+          "GOV-001"
+        ],
+        "gates": [
+          "G0",
+          "G1"
+        ],
+        "workdir": ".",
+        "allowed_env": [
+          "GOVERNANCE_ROOT"
+        ],
+        "timeout_seconds": 600,
+        "preconditions": [
+          "Socle central courant disponible par GOVERNANCE_ROOT."
+        ],
+        "evidence": [
+          "Version centrale et verdict du validateur."
+        ],
+        "network": "none",
+        "danger": "readonly",
+        "run": "python3 \"$GOVERNANCE_ROOT/scripts/governance.py\" validate governance.yml",
+        "blocking": true,
+        "when_missing": "fail",
+        "version_policy": "Version courante déclarée par governance/VERSION",
+        "expected": "MANIFEST: OK"
+      },
+      {
+        "id": "diff-check",
+        "requirements": [
+          "QUAL-001"
+        ],
+        "gates": [
+          "G1",
+          "G2"
+        ],
+        "workdir": ".",
+        "allowed_env": [
+          "FIT_BASE_SHA",
+          "FIT_HEAD_SHA"
+        ],
+        "timeout_seconds": 600,
+        "preconditions": [
+          "FIT_BASE_SHA et FIT_HEAD_SHA désignent les commits exacts à comparer."
+        ],
+        "evidence": [
+          "SHA de base et tête, code retour et liste des fichiers du diff."
+        ],
+        "network": "none",
+        "danger": "readonly",
+        "run": "test -n \"$FIT_BASE_SHA\" && test -n \"$FIT_HEAD_SHA\" && git diff --check \"$FIT_BASE_SHA\" \"$FIT_HEAD_SHA\"",
+        "blocking": true,
+        "when_missing": "fail",
+        "version_policy": "Git disponible",
+        "expected": "Aucune erreur de whitespace ou de conflit."
+      }
+    ]
   },
   "budgets": {},
   "evidence": {
@@ -178,8 +326,189 @@
   "local_rules": [],
   "extensions": {
     "x-inventory": {
-      "relation": "worktree du dépôt Fit-On-The-Road",
-      "governed_path": "/home/surfacepro8/www/FitontheRoad"
+      "relation": "Sources GitHub publiques avec checkouts locaux Workspace et www indépendants ; aucune livraison IONOS implicite.",
+      "governed_path": "/home/surfacepro8/Workspace/Fit-On-The-Road"
     }
+  },
+  "local_sync": {
+    "repository": "paulineBerg/Fit-On-The-Road",
+    "canonical_development_ref": "refs/heads/main",
+    "delivery_ref": null,
+    "canonical_path": "<WORKSPACE_ROOT>/Fit-On-The-Road",
+    "runtime_path": null,
+    "application_version": null,
+    "worktree_roots": [
+      "<LOCAL_WORK_ROOT>"
+    ],
+    "runtime_operations": {
+      "migrations": false,
+      "dependencies": false,
+      "caches": false,
+      "smoke": false
+    },
+    "strategy": "Intégrer la source GitHub publique sans déployer IONOS ; conserver les branches distinctes des checkouts Workspace et www."
+  },
+  "validation_contract": {
+    "version": "1.0",
+    "change_classes": [
+      {
+        "id": "repository-baseline",
+        "paths": [
+          "**"
+        ],
+        "required_commands": [
+          "manifest-validation",
+          "diff-check"
+        ],
+        "entrypoint_commands": [],
+        "required_budgets": [],
+        "web_quality_scopes": [],
+        "scenarios": [
+          "tout fichier suivi reste classé",
+          "aucun secret ou effet distant dans le diff",
+          "retour arrière par Git"
+        ]
+      },
+      {
+        "id": "application",
+        "paths": [
+          "src/**",
+          "public/**",
+          "api/**",
+          "scripts/**",
+          "package.json",
+          "package-lock.json",
+          "index.html",
+          "vite.config.*",
+          "tsconfig*.json",
+          "config/**",
+          ".storybook/**",
+          "robots.txt",
+          "form.html",
+          "*.config.*"
+        ],
+        "required_commands": [
+          "lint",
+          "test-ci",
+          "build",
+          "diff-check"
+        ],
+        "entrypoint_commands": [],
+        "required_budgets": [],
+        "web_quality_scopes": [
+          "public"
+        ],
+        "scenarios": [
+          "rendu de la page d’accueil",
+          "contact local sans effet externe",
+          "erreur de build et rollback"
+        ]
+      },
+      {
+        "id": "delivery-tooling",
+        "paths": [
+          "deploy/**",
+          ".env.example",
+          ".deploy.env.example",
+          "Makefile"
+        ],
+        "required_commands": [
+          "lint",
+          "test-ci",
+          "build",
+          "manifest-validation",
+          "diff-check"
+        ],
+        "entrypoint_commands": [],
+        "required_budgets": [],
+        "web_quality_scopes": [
+          "public"
+        ],
+        "scenarios": [
+          "aucune livraison IONOS implicite",
+          "secrets exclus des exemples",
+          "rollback et autorisation de production distincts"
+        ]
+      },
+      {
+        "id": "ci-and-documentation",
+        "paths": [
+          ".github/**",
+          "*.md",
+          "**/*.md",
+          "AGENTS.md",
+          ".gitignore"
+        ],
+        "required_commands": [
+          "lint",
+          "test-ci",
+          "build",
+          "diff-check"
+        ],
+        "entrypoint_commands": [],
+        "required_budgets": [],
+        "web_quality_scopes": [],
+        "scenarios": [
+          "workflow CI et commandes npm cohérents",
+          "aucun déploiement lors du push"
+        ]
+      },
+      {
+        "id": "governance-adoption",
+        "paths": [
+          "governance.yml"
+        ],
+        "required_commands": [
+          "manifest-validation",
+          "diff-check"
+        ],
+        "entrypoint_commands": [],
+        "required_budgets": [],
+        "web_quality_scopes": [],
+        "scenarios": [
+          "ancien contrat préservé dans le checkpoint",
+          "référence publique sans effet de déploiement",
+          "rollback par revert explicite"
+        ]
+      }
+    ],
+    "delivery": {
+      "required_commands": [
+        "lint",
+        "test-ci",
+        "build",
+        "manifest-validation",
+        "diff-check"
+      ],
+      "preflight_commands": [],
+      "production_commands": [],
+      "rollback_command": null,
+      "post_action_commands": [],
+      "git_targets": [
+        {
+          "id": "public-main",
+          "ref_pattern": "refs/heads/main",
+          "visibility": "public",
+          "protected": false,
+          "effects": []
+        },
+        {
+          "id": "public-candidates",
+          "ref_pattern": "refs/heads/agent/**",
+          "visibility": "public",
+          "protected": false,
+          "effects": []
+        }
+      ],
+      "review_required": true,
+      "review_evidence_required": true
+    },
+    "incident_regressions": []
+  },
+  "publication": {
+    "status": "public",
+    "artifacts_public": true,
+    "owner": "propriétaire métier",
+    "evidence_ref": "https://github.com/paulineBerg/Fit-On-The-Road"
   }
 }
