@@ -24,7 +24,7 @@ critique au moyen du `postbuild` déclaré dans `package.json`.
 
 ### Correspondance avec GitHub Actions
 
-Le job `build` de `.github/workflows/ci.yml` utilise `ubuntu-latest`, Node.js
+Le job `build` de `.github/workflows/ci.yml` utilise `ubuntu-24.04`, Node.js
 20 et le verrou npm. Ses commandes officielles, dans l'ordre, sont `npm ci`,
 `npm run lint`, `npm run test:ci` et `npm run build`. Ces mêmes scripts du
 `package.json` sont le point d'entrée local. `lint` possède l'option `--fix`
@@ -40,7 +40,7 @@ Classe **A** pour les contrôles Node/TypeScript/build seulement après leur
 réussite sur le SHA exact avec Node 20 et des dépendances verrouillées dans un
 environnement Linux équivalent ; **B** si le poste, Node ou une dépendance
 diffère ; **C** pour le statut GitHub, les permissions et l'identité du runner
-`ubuntu-latest`. La validation PHP du formulaire et la livraison IONOS ne
+`ubuntu-24.04`. La validation PHP du formulaire et la livraison IONOS ne
 figurent pas dans ce job : elles sont **D** pour son équivalence, avec leurs
 propres contrôles et autorisations. Une exécution locale ne crée aucun statut
 GitHub et ne qualifie aucun déploiement.
@@ -53,11 +53,17 @@ routes, dépendances et environnement qu'elle couvre n'ont pas changé.
 
 Constat local du 26 décembre 2026 sur `20cb8a25e689`, Ubuntu 26.04 WSL2
 x86_64 et Node 20.19.4 : `npm ci` échoue au téléchargement Chromium, car le
-Playwright verrouillé ne prend pas en charge `ubuntu26.04-x64`. Avec
+Playwright verrouillé ne prend pas en charge `ubuntu26.04-x64`. Le run GitHub
+du 23 décembre sur `ubuntu-latest` a échoué au même endroit sur l'image
+`ubuntu-26.04` ; le workflow fixe donc `ubuntu-24.04`, pris en charge par ce
+Playwright. Cette correction attend encore un run GitHub sur le SHA final. Avec
 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`, l'installation et le lint réussissent,
 ainsi que `npm run test:ci` (12 tests). `npm run build` compile Vite puis
-échoue au pré-rendu faute de binaire Chromium. Cette preuve est **B** et ne
-qualifie pas le build complet ; le résultat du runner GitHub reste inconnu.
+échoue au pré-rendu faute de binaire Chromium. Un second essai avec
+`PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64` installe le navigateur
+verrouillé et réussit le build, le pré-rendu des cinq routes et le CSS
+critique. Cette preuve est **B** : elle utilise un binaire Ubuntu 24.04 sur
+un hôte WSL Ubuntu 26.04 et ne remplace pas le run GitHub du SHA final.
 
 ## Configuration et documentation
 
