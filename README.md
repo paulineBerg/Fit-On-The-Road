@@ -22,6 +22,43 @@ npm run build
 `npm run build` génère également les ressources SEO, le pré-rendu et le CSS
 critique au moyen du `postbuild` déclaré dans `package.json`.
 
+### Correspondance avec GitHub Actions
+
+Le job `build` de `.github/workflows/ci.yml` utilise `ubuntu-latest`, Node.js
+20 et le verrou npm. Ses commandes officielles, dans l'ordre, sont `npm ci`,
+`npm run lint`, `npm run test:ci` et `npm run build`. Ces mêmes scripts du
+`package.json` sont le point d'entrée local. `lint` possède l'option `--fix`
+et le `postbuild` écrit les ressources SEO versionnées : les exécuter dans un
+checkout isolé du SHA candidat, puis examiner le diff et les fichiers générés
+avant de retenir la preuve. Le pré-rendu utilise un serveur loopback ; aucune
+donnée de production, clé API ou variable sensible n'est requise. `SITE_URL`
+non sensible doit être relevée si elle est définie. Le résultat attendu est
+un code zéro pour les quatre commandes, les tests Vitest/TypeScript réussis
+et les ressources de build cohérentes avec les routes déclarées.
+
+Classe **A** pour les contrôles Node/TypeScript/build seulement après leur
+réussite sur le SHA exact avec Node 20 et des dépendances verrouillées dans un
+environnement Linux équivalent ; **B** si le poste, Node ou une dépendance
+diffère ; **C** pour le statut GitHub, les permissions et l'identité du runner
+`ubuntu-latest`. La validation PHP du formulaire et la livraison IONOS ne
+figurent pas dans ce job : elles sont **D** pour son équivalence, avec leurs
+propres contrôles et autorisations. Une exécution locale ne crée aucun statut
+GitHub et ne qualifie aucun déploiement.
+
+Conserver dans les preuves du projet la branche, le SHA complet, la base et
+l'empreinte du diff, la date, Linux/architecture, versions Node/npm, verrou,
+commandes et codes de sortie, résultats lint/test/build, état Git final et
+écarts de plateforme. Réutiliser une preuve uniquement si scripts, verrou,
+routes, dépendances et environnement qu'elle couvre n'ont pas changé.
+
+Constat local du 26 décembre 2026 sur `20cb8a25e689`, Ubuntu 26.04 WSL2
+x86_64 et Node 20.19.4 : `npm ci` échoue au téléchargement Chromium, car le
+Playwright verrouillé ne prend pas en charge `ubuntu26.04-x64`. Avec
+`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`, l'installation et le lint réussissent,
+ainsi que `npm run test:ci` (12 tests). `npm run build` compile Vite puis
+échoue au pré-rendu faute de binaire Chromium. Cette preuve est **B** et ne
+qualifie pas le build complet ; le résultat du runner GitHub reste inconnu.
+
 ## Configuration et documentation
 
 - Utiliser `.env.example` comme modèle et ne jamais versionner les valeurs
